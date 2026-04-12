@@ -9,10 +9,29 @@ services:
     restart: unless-stopped
     environment:
       SPRING_PROFILES_ACTIVE: native
+      EUREKA_SERVER: http://service-registry:8761/eureka
     ports:
       - "6969:6969"
     volumes:
       - ./config-server/configs:/config-server/configs:ro
+    networks:
+      - garibou-network
+
+  service-registry:
+    image: n3thanh/service-registry:latest
+    build:
+      context: ./service-registry
+    container_name: garibou-service-registry
+    restart: unless-stopped
+    environment:
+      CONFIG_SERVER_URL: http://config-server:6969
+      SPRING_PROFILES_ACTIVE: local
+      EUREKA_HOSTNAME: service-registry
+    depends_on:
+      config-server:
+        condition: service_started
+    ports:
+      - "8761:8761"
     networks:
       - garibou-network
 
@@ -25,8 +44,11 @@ services:
     environment:
       CONFIG_SERVER_URL: http://config-server:6969
       SPRING_PROFILES_ACTIVE: local
+      EUREKA_SERVER: http://service-registry:8761/eureka
     depends_on:
       config-server:
+        condition: service_started
+      service-registry:
         condition: service_started
     ports:
       - "8888:8888"
@@ -42,8 +64,11 @@ services:
     environment:
       CONFIG_SERVER_URL: http://config-server:6969
       SPRING_PROFILES_ACTIVE: local
+      EUREKA_SERVER: http://service-registry:8761/eureka
     depends_on:
       config-server:
+        condition: service_started
+      service-registry:
         condition: service_started
     ports:
       - "8081:8081"
@@ -59,8 +84,11 @@ services:
     environment:
       CONFIG_SERVER_URL: http://config-server:6969
       SPRING_PROFILES_ACTIVE: local
+      EUREKA_SERVER: http://service-registry:8761/eureka
     depends_on:
       config-server:
+        condition: service_started
+      service-registry:
         condition: service_started
     ports:
       - "8082:8082"
@@ -76,8 +104,11 @@ services:
     environment:
       CONFIG_SERVER_URL: http://config-server:6969
       SPRING_PROFILES_ACTIVE: local
+      EUREKA_SERVER: http://service-registry:8761/eureka
     depends_on:
       config-server:
+        condition: service_started
+      service-registry:
         condition: service_started
     ports:
       - "8083:8083"
@@ -93,8 +124,11 @@ services:
     environment:
       CONFIG_SERVER_URL: http://config-server:6969
       SPRING_PROFILES_ACTIVE: local
+      EUREKA_SERVER: http://service-registry:8761/eureka
     depends_on:
       config-server:
+        condition: service_started
+      service-registry:
         condition: service_started
     ports:
       - "8084:8084"
@@ -110,8 +144,11 @@ services:
     environment:
       CONFIG_SERVER_URL: http://config-server:6969
       SPRING_PROFILES_ACTIVE: local
+      EUREKA_SERVER: http://service-registry:8761/eureka
     depends_on:
       config-server:
+        condition: service_started
+      service-registry:
         condition: service_started
     ports:
       - "8085:8085"
@@ -127,8 +164,11 @@ services:
     environment:
       CONFIG_SERVER_URL: http://config-server:6969
       SPRING_PROFILES_ACTIVE: local
+      EUREKA_SERVER: http://service-registry:8761/eureka
     depends_on:
       config-server:
+        condition: service_started
+      service-registry:
         condition: service_started
     ports:
       - "8086:8086"
@@ -144,8 +184,11 @@ services:
     environment:
       CONFIG_SERVER_URL: http://config-server:6969
       SPRING_PROFILES_ACTIVE: local
+      EUREKA_SERVER: http://service-registry:8761/eureka
     depends_on:
       config-server:
+        condition: service_started
+      service-registry:
         condition: service_started
     ports:
       - "8087:8087"
@@ -161,8 +204,11 @@ services:
     environment:
       CONFIG_SERVER_URL: http://config-server:6969
       SPRING_PROFILES_ACTIVE: local
+      EUREKA_SERVER: http://service-registry:8761/eureka
     depends_on:
       config-server:
+        condition: service_started
+      service-registry:
         condition: service_started
     ports:
       - "8088:8088"
@@ -178,8 +224,11 @@ services:
     environment:
       CONFIG_SERVER_URL: http://config-server:6969
       SPRING_PROFILES_ACTIVE: local
+      EUREKA_SERVER: http://service-registry:8761/eureka
     depends_on:
       config-server:
+        condition: service_started
+      service-registry:
         condition: service_started
     ports:
       - "8089:8089"

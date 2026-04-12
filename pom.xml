@@ -26,6 +26,7 @@
         <module>rating-service</module>
         <module>user-service</module>
         <module>tracking-service</module>
+        <module>service-registry</module>
     </modules>
 
     <properties>

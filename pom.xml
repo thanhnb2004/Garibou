@@ -24,6 +24,8 @@
         <module>payment-service</module>
         <module>notification-service</module>
         <module>rating-service</module>
+        <module>user-service</module>
+        <module>tracking-service</module>
     </modules>
 
     <properties>

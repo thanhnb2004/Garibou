@@ -1,0 +1,23 @@
+spring:
+  application:
+    name: rating-service
+  config:
+    #    Imports configuration data from a config server when available
+    import: "optional:configserver:http://config-server:6969"
+  cloud:
+    config:
+      #      1
+      request-connect-timeout: 5000
+      #      2
+      request-read-timeout: 5000
+      #      3
+      fail-fast: true
+      retry:
+        #        4
+        max-attempts: 10
+        #        5
+        initial-interval: 5000
+        #        6
+        max-interval: 10000
+        #        7
+        multiplier: 1.1

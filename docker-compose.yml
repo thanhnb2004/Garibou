@@ -1,0 +1,180 @@
+name: garibou
+
+services:
+  config-server:
+    build:
+      context: ./config-server
+    container_name: garibou-config-server
+    restart: unless-stopped
+    environment:
+      SPRING_PROFILES_ACTIVE: native
+    ports:
+      - "6969:6969"
+    volumes:
+      - ./config-server/configs:/config-server/configs:ro
+    networks:
+      - garibou-network
+
+  api-gateway:
+    build:
+      context: ./api-gateway
+    container_name: garibou-api-gateway
+    restart: unless-stopped
+    environment:
+      CONFIG_SERVER_URL: http://config-server:6969
+      SPRING_PROFILES_ACTIVE: local
+    depends_on:
+      config-server:
+        condition: service_started
+    ports:
+      - "8888:8888"
+    networks:
+      - garibou-network
+
+  user-service:
+    build:
+      context: ./user-service
+    container_name: garibou-user-service
+    restart: unless-stopped
+    environment:
+      CONFIG_SERVER_URL: http://config-server:6969
+      SPRING_PROFILES_ACTIVE: local
+    depends_on:
+      config-server:
+        condition: service_started
+    ports:
+      - "8081:8081"
+    networks:
+      - garibou-network
+
+  booking-service:
+    build:
+      context: ./booking-service
+    container_name: garibou-booking-service
+    restart: unless-stopped
+    environment:
+      CONFIG_SERVER_URL: http://config-server:6969
+      SPRING_PROFILES_ACTIVE: local
+    depends_on:
+      config-server:
+        condition: service_started
+    ports:
+      - "8082:8082"
+    networks:
+      - garibou-network
+
+  driver-service:
+    build:
+      context: ./driver-service
+    container_name: garibou-driver-service
+    restart: unless-stopped
+    environment:
+      CONFIG_SERVER_URL: http://config-server:6969
+      SPRING_PROFILES_ACTIVE: local
+    depends_on:
+      config-server:
+        condition: service_started
+    ports:
+      - "8083:8083"
+    networks:
+      - garibou-network
+
+  matching-service:
+    build:
+      context: ./matching-service
+    container_name: garibou-matching-service
+    restart: unless-stopped
+    environment:
+      CONFIG_SERVER_URL: http://config-server:6969
+      SPRING_PROFILES_ACTIVE: local
+    depends_on:
+      config-server:
+        condition: service_started
+    ports:
+      - "8084:8084"
+    networks:
+      - garibou-network
+
+  pricing-service:
+    build:
+      context: ./pricing-service
+    container_name: garibou-pricing-service
+    restart: unless-stopped
+    environment:
+      CONFIG_SERVER_URL: http://config-server:6969
+      SPRING_PROFILES_ACTIVE: local
+    depends_on:
+      config-server:
+        condition: service_started
+    ports:
+      - "8085:8085"
+    networks:
+      - garibou-network
+
+  payment-service:
+    build:
+      context: ./payment-service
+    container_name: garibou-payment-service
+    restart: unless-stopped
+    environment:
+      CONFIG_SERVER_URL: http://config-server:6969
+      SPRING_PROFILES_ACTIVE: local
+    depends_on:
+      config-server:
+        condition: service_started
+    ports:
+      - "8086:8086"
+    networks:
+      - garibou-network
+
+  notification-service:
+    build:
+      context: ./notification-service
+    container_name: garibou-notification-service
+    restart: unless-stopped
+    environment:
+      CONFIG_SERVER_URL: http://config-server:6969
+      SPRING_PROFILES_ACTIVE: local
+    depends_on:
+      config-server:
+        condition: service_started
+    ports:
+      - "8087:8087"
+    networks:
+      - garibou-network
+
+  rating-service:
+    build:
+      context: ./rating-service
+    container_name: garibou-rating-service
+    restart: unless-stopped
+    environment:
+      CONFIG_SERVER_URL: http://config-server:6969
+      SPRING_PROFILES_ACTIVE: local
+    depends_on:
+      config-server:
+        condition: service_started
+    ports:
+      - "8088:8088"
+    networks:
+      - garibou-network
+
+  tracking-service:
+    build:
+      context: ./tracking-service
+    container_name: garibou-tracking-service
+    restart: unless-stopped
+    environment:
+      CONFIG_SERVER_URL: http://config-server:6969
+      SPRING_PROFILES_ACTIVE: local
+    depends_on:
+      config-server:
+        condition: service_started
+    ports:
+      - "8089:8089"
+    networks:
+      - garibou-network
+
+networks:
+  garibou-network:
+    driver: bridge

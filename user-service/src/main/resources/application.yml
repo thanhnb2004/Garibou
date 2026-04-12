@@ -1,10 +1,8 @@
 spring:
   application:
     name: user-service
-  profiles:
-    active: local
   config:
-    import: "optional:configserver:http://localhost:6969"
+    import: "optional:configserver:${CONFIG_SERVER_URL:http://localhost:6969}"
   cloud:
     config:
       request-connect-timeout: 5000

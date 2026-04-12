@@ -1,23 +1,23 @@
+server:
+  port: 6969
+
 spring:
   application:
     name: config-server
-  config:
-    #    Imports configuration data from a config server when available
-    import: "optional:configserver:http://config-server:6969"
+  profiles:
+    active: native
   cloud:
     config:
-      #      1
-      request-connect-timeout: 5000
-      #      2
-      request-read-timeout: 5000
-      #      3
-      fail-fast: true
-      retry:
-        #        4
-        max-attempts: 10
-        #        5
-        initial-interval: 5000
-        #        6
-        max-interval: 10000
-        #        7
-        multiplier: 1.1
+      server:
+        native:
+          search-locations:
+            - file:${user.dir}/configs
+            - file:${user.dir}/config-server/configs
+            - file:./configs
+            - file:./config-server/configs
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,env

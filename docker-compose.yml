@@ -1,6 +1,68 @@
 name: garibou
 
 services:
+
+  postgres:
+    image: postgres:16-alpine
+    container_name: garibou-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-postgres}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-postgres}
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+      - ./init-db.sql:/docker-entrypoint-initdb.d/init-db.sql:ro
+    networks:
+      - garibou-network
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-postgres}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  kafka:
+    image: confluentinc/cp-kafka:7.6.1
+    container_name: garibou-kafka
+    restart: unless-stopped
+    ports:
+      - "9092:9092"
+    environment:
+      KAFKA_NODE_ID: 1
+      KAFKA_PROCESS_ROLES: broker,controller
+      KAFKA_CONTROLLER_QUORUM_VOTERS: 1@kafka:9093
+      KAFKA_LISTENER_SECURITY_PROTOCOL_MAP: PLAINTEXT:PLAINTEXT,PLAINTEXT_HOST:PLAINTEXT,CONTROLLER:PLAINTEXT
+      KAFKA_LISTENERS: PLAINTEXT://kafka:29092,PLAINTEXT_HOST://0.0.0.0:9092,CONTROLLER://kafka:9093
+      KAFKA_ADVERTISED_LISTENERS: PLAINTEXT://kafka:29092,PLAINTEXT_HOST://localhost:9092
+      KAFKA_INTER_BROKER_LISTENER_NAME: PLAINTEXT
+      KAFKA_CONTROLLER_LISTENER_NAMES: CONTROLLER
+      KAFKA_OFFSETS_TOPIC_REPLICATION_FACTOR: 1
+      KAFKA_AUTO_CREATE_TOPICS_ENABLE: "true"
+      CLUSTER_ID: "MkU3OEVBNTcwNTJENDM2Qg"
+    networks:
+      - garibou-network
+    healthcheck:
+      test: ["CMD-SHELL", "kafka-topics --bootstrap-server localhost:9092 --list"]
+      interval: 15s
+      timeout: 10s
+      retries: 5
+
+  kafka-ui:
+    image: provectuslabs/kafka-ui:latest
+    container_name: garibou-kafka-ui
+    restart: unless-stopped
+    depends_on:
+      kafka:
+        condition: service_healthy
+    ports:
+      - "8090:8080"
+    environment:
+      KAFKA_CLUSTERS_0_NAME: garibou
+      KAFKA_CLUSTERS_0_BOOTSTRAPSERVERS: kafka:29092
+    networks:
+      - garibou-network
+
   config-server:
     image: n3thanh/config-server:latest
     build:
@@ -65,11 +127,17 @@ services:
       CONFIG_SERVER_URL: http://config-server:6969
       SPRING_PROFILES_ACTIVE: local
       EUREKA_SERVER: http://service-registry:8761/eureka
+      POSTGRES_HOST: postgres
+      POSTGRES_DB: garibou_user
+      POSTGRES_USER: ${POSTGRES_USER:-postgres}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-postgres}
     depends_on:
       config-server:
         condition: service_started
       service-registry:
         condition: service_started
+      postgres:
+        condition: service_healthy
     ports:
       - "8081:8081"
     networks:
@@ -85,11 +153,20 @@ services:
       CONFIG_SERVER_URL: http://config-server:6969
       SPRING_PROFILES_ACTIVE: local
       EUREKA_SERVER: http://service-registry:8761/eureka
+      POSTGRES_HOST: postgres
+      POSTGRES_DB: garibou_booking
+      POSTGRES_USER: ${POSTGRES_USER:-postgres}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-postgres}
+      KAFKA_BOOTSTRAP_SERVERS: kafka:29092
     depends_on:
       config-server:
         condition: service_started
       service-registry:
         condition: service_started
+      postgres:
+        condition: service_healthy
+      kafka:
+        condition: service_healthy
     ports:
       - "8082:8082"
     networks:
@@ -105,11 +182,20 @@ services:
       CONFIG_SERVER_URL: http://config-server:6969
       SPRING_PROFILES_ACTIVE: local
       EUREKA_SERVER: http://service-registry:8761/eureka
+      POSTGRES_HOST: postgres
+      POSTGRES_DB: garibou_driver
+      POSTGRES_USER: ${POSTGRES_USER:-postgres}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-postgres}
+      KAFKA_BOOTSTRAP_SERVERS: kafka:29092
     depends_on:
       config-server:
         condition: service_started
       service-registry:
         condition: service_started
+      postgres:
+        condition: service_healthy
+      kafka:
+        condition: service_healthy
     ports:
       - "8083:8083"
     networks:
@@ -125,11 +211,14 @@ services:
       CONFIG_SERVER_URL: http://config-server:6969
       SPRING_PROFILES_ACTIVE: local
       EUREKA_SERVER: http://service-registry:8761/eureka
+      KAFKA_BOOTSTRAP_SERVERS: kafka:29092
     depends_on:
       config-server:
         condition: service_started
       service-registry:
         condition: service_started
+      kafka:
+        condition: service_healthy
     ports:
       - "8084:8084"
     networks:
@@ -145,11 +234,14 @@ services:
       CONFIG_SERVER_URL: http://config-server:6969
       SPRING_PROFILES_ACTIVE: local
       EUREKA_SERVER: http://service-registry:8761/eureka
+      KAFKA_BOOTSTRAP_SERVERS: kafka:29092
     depends_on:
       config-server:
         condition: service_started
       service-registry:
         condition: service_started
+      kafka:
+        condition: service_healthy
     ports:
       - "8085:8085"
     networks:
@@ -165,11 +257,14 @@ services:
       CONFIG_SERVER_URL: http://config-server:6969
       SPRING_PROFILES_ACTIVE: local
       EUREKA_SERVER: http://service-registry:8761/eureka
+      KAFKA_BOOTSTRAP_SERVERS: kafka:29092
     depends_on:
       config-server:
         condition: service_started
       service-registry:
         condition: service_started
+      kafka:
+        condition: service_healthy
     ports:
       - "8086:8086"
     networks:
@@ -185,11 +280,14 @@ services:
       CONFIG_SERVER_URL: http://config-server:6969
       SPRING_PROFILES_ACTIVE: local
       EUREKA_SERVER: http://service-registry:8761/eureka
+      KAFKA_BOOTSTRAP_SERVERS: kafka:29092
     depends_on:
       config-server:
         condition: service_started
       service-registry:
         condition: service_started
+      kafka:
+        condition: service_healthy
     ports:
       - "8087:8087"
     networks:
@@ -225,11 +323,14 @@ services:
       CONFIG_SERVER_URL: http://config-server:6969
       SPRING_PROFILES_ACTIVE: local
       EUREKA_SERVER: http://service-registry:8761/eureka
+      KAFKA_BOOTSTRAP_SERVERS: kafka:29092
     depends_on:
       config-server:
         condition: service_started
       service-registry:
         condition: service_started
+      kafka:
+        condition: service_healthy
     ports:
       - "8089:8089"
     networks:
@@ -238,3 +339,6 @@ services:
 networks:
   garibou-network:
     driver: bridge
+
+volumes:
+  postgres_data:

@@ -1,0 +1,9 @@
+CREATE DATABASE garibou_user;
+CREATE DATABASE garibou_driver;
+CREATE DATABASE garibou_booking;
+CREATE DATABASE garibou_matching;
+CREATE DATABASE garibou_pricing;
+CREATE DATABASE garibou_payment;
+CREATE DATABASE garibou_notification;
+CREATE DATABASE garibou_rating;
+CREATE DATABASE garibou_tracking;

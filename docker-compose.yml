@@ -82,7 +82,8 @@ services:
   config-server:
     image: n3thanh/config-server:latest
     build:
-      context: ./config-server
+      context: .
+      dockerfile: config-server/Dockerfile
     container_name: garibou-config-server
     restart: unless-stopped
     environment:
@@ -98,7 +99,8 @@ services:
   service-registry:
     image: n3thanh/service-registry:latest
     build:
-      context: ./service-registry
+      context: .
+      dockerfile: service-registry/Dockerfile
     container_name: garibou-service-registry
     restart: unless-stopped
     environment:
@@ -116,7 +118,8 @@ services:
   api-gateway:
     image: n3thanh/api-gateway:latest
     build:
-      context: ./api-gateway
+      context: .
+      dockerfile: api-gateway/Dockerfile
     container_name: garibou-api-gateway
     restart: unless-stopped
     environment:
@@ -139,7 +142,8 @@ services:
   user-service:
     image: n3thanh/user-service:latest
     build:
-      context: ./user-service
+      context: .
+      dockerfile: user-service/Dockerfile
     container_name: garibou-user-service
     restart: unless-stopped
     environment:
@@ -171,7 +175,8 @@ services:
   booking-service:
     image: n3thanh/booking-service:latest
     build:
-      context: ./booking-service
+      context: .
+      dockerfile: booking-service/Dockerfile
     container_name: garibou-booking-service
     restart: unless-stopped
     environment:
@@ -200,7 +205,8 @@ services:
   driver-service:
     image: n3thanh/driver-service:latest
     build:
-      context: ./driver-service
+      context: .
+      dockerfile: driver-service/Dockerfile
     container_name: garibou-driver-service
     restart: unless-stopped
     environment:
@@ -232,7 +238,8 @@ services:
   matching-service:
     image: n3thanh/matching-service:latest
     build:
-      context: ./matching-service
+      context: .
+      dockerfile: matching-service/Dockerfile
     container_name: garibou-matching-service
     restart: unless-stopped
     environment:
@@ -258,7 +265,8 @@ services:
   pricing-service:
     image: n3thanh/pricing-service:latest
     build:
-      context: ./pricing-service
+      context: .
+      dockerfile: pricing-service/Dockerfile
     container_name: garibou-pricing-service
     restart: unless-stopped
     environment:
@@ -290,7 +298,8 @@ services:
   payment-service:
     image: n3thanh/payment-service:latest
     build:
-      context: ./payment-service
+      context: .
+      dockerfile: payment-service/Dockerfile
     container_name: garibou-payment-service
     restart: unless-stopped
     environment:
@@ -319,7 +328,8 @@ services:
   notification-service:
     image: n3thanh/notification-service:latest
     build:
-      context: ./notification-service
+      context: .
+      dockerfile: notification-service/Dockerfile
     container_name: garibou-notification-service
     restart: unless-stopped
     environment:
@@ -348,7 +358,8 @@ services:
   rating-service:
     image: n3thanh/rating-service:latest
     build:
-      context: ./rating-service
+      context: .
+      dockerfile: rating-service/Dockerfile
     container_name: garibou-rating-service
     restart: unless-stopped
     environment:
@@ -377,7 +388,8 @@ services:
   tracking-service:
     image: n3thanh/tracking-service:latest
     build:
-      context: ./tracking-service
+      context: .
+      dockerfile: tracking-service/Dockerfile
     container_name: garibou-tracking-service
     restart: unless-stopped
     environment:

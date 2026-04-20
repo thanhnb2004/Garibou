@@ -1,1 +1,64 @@
 SERVER_PORT: 8888
+
+spring:
+  data:
+    redis:
+      host: ${REDIS_HOST:localhost}
+      port: ${REDIS_PORT:6379}
+      password: ${REDIS_PASSWORD:}
+  session:
+    store-type: redis
+    redis:
+      namespace: garibou:session
+  cloud:
+    gateway:
+      server:
+        webflux:
+          discovery:
+            locator:
+              enabled: false
+          routes:
+            - id: user-auth
+              uri: lb://user-service
+              predicates:
+                - Path=/api/auth/users/**
+              filters:
+                - RewritePath=/api/auth/users/(?<seg>.*), /api/auth/$\{seg}
+            - id: driver-auth
+              uri: lb://driver-service
+              predicates:
+                - Path=/api/auth/drivers/**
+              filters:
+                - RewritePath=/api/auth/drivers/(?<seg>.*), /api/auth/$\{seg}
+            - id: user-service
+              uri: lb://user-service
+              predicates:
+                - Path=/api/users/**
+            - id: driver-service
+              uri: lb://driver-service
+              predicates:
+                - Path=/api/drivers/**
+            - id: booking-service
+              uri: lb://booking-service
+              predicates:
+                - Path=/api/bookings/**
+            - id: pricing-service
+              uri: lb://pricing-service
+              predicates:
+                - Path=/api/pricing/**
+            - id: payment-service
+              uri: lb://payment-service
+              predicates:
+                - Path=/api/wallet/**
+            - id: notification-service
+              uri: lb://notification-service
+              predicates:
+                - Path=/api/notifications/**
+            - id: rating-service
+              uri: lb://rating-service
+              predicates:
+                - Path=/api/ratings/**
+            - id: tracking-service
+              uri: lb://tracking-service
+              predicates:
+                - Path=/api/tracking/**

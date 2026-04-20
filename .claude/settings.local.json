@@ -1,7 +1,23 @@
 {
   "permissions": {
     "allow": [
-      "Bash(grep -E \"\\\\.\\(properties|yml|yaml\\)$\")"
+      "Bash(grep -E \"\\\\.\\(properties|yml|yaml\\)$\")",
+      "Bash(xargs grep:*)",
+      "Bash(find /e/Java/Garibou -type d -name \"tracking-service\" -exec ls -la {} \\\\;)",
+      "Bash(mvn -q -pl notification-service,tracking-service,rating-service,matching-service,booking-service -am -DskipTests compile)",
+      "Bash(where mvn *)",
+      "Bash(where mvn.cmd)",
+      "Read(//c/Program Files/**)",
+      "Read(//c/ProgramData/chocolatey/lib/**)",
+      "Bash(cmd //c \"where mvn\")",
+      "Bash(cmd //c \"where java\")",
+      "Bash(cmd //c \"dir \\\\\"C:\\\\\\\\Program Files\\\\\\\\JetBrains\\\\\" /s /b 2>nul | findstr /i \\\\\"mvn.cmd$\\\\\"\")",
+      "Bash(cmd //c \"dir \\\\\"C:\\\\\\\\Users\\\\\\\\thanh\\\\\" /s /b 2>nul | findstr /i \\\\\"mvn.cmd$\\\\\"\")",
+      "Bash(cmd //c \"dir C:\\\\\\\\Users /s /b 2>nul | findstr /i \\\\\"\\\\\\\\\\\\\\\\bin\\\\\\\\\\\\\\\\mvn\\\\\"\")",
+      "Bash(cmd //c \"where docker\")",
+      "Bash(docker run *)",
+      "Bash(cmd //c \"jar tf target\\\\\\\\user-service-1.0-SNAPSHOT.jar 2>nul | findstr spring-kafka\")",
+      "Bash(unzip -l user-service-1.0-SNAPSHOT.jar)"
     ]
   }
 }

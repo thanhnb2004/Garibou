@@ -9,7 +9,6 @@ import lombok.Setter;
 @Setter
 public class CreateBookingRequest {
 
-    @NotNull(message = "User ID is required")
     private Long userId;
 
     @NotNull(message = "Pickup latitude is required")

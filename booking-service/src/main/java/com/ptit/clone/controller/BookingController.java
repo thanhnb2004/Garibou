@@ -25,7 +25,12 @@ public class BookingController {
     // ── Create ──────────────────────────────────────────────────────────────
 
     @PostMapping
-    public ResponseEntity<ApiResponse<BookingResponse>> create(@Valid @RequestBody CreateBookingRequest request) {
+    public ResponseEntity<ApiResponse<BookingResponse>> create(
+            @RequestHeader(value = "X-User-Id", required = false) Long userIdHeader,
+            @Valid @RequestBody CreateBookingRequest request) {
+        if (userIdHeader != null) {
+            request.setUserId(userIdHeader);
+        }
         return ResponseEntity.status(HttpStatus.CREATED)
                 .body(ApiResponse.ok("Booking created", bookingService.createBooking(request)));
     }

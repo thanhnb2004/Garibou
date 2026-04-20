@@ -175,7 +175,7 @@ public class BookingService {
             case DRIVER_ARRIVED -> producer.publishDriverArrived(booking.getId());
             case PICKUP         -> producer.publishPickup(booking.getId());
             case ONGOING        -> producer.publishOngoing(booking.getId());
-            case COMPLETED      -> producer.publishCompleted(booking.getId());
+            case COMPLETED      -> producer.publishCompleted(booking);
             default -> { /* no-op */ }
         }
     }

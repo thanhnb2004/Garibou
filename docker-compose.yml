@@ -22,6 +22,22 @@ services:
       timeout: 5s
       retries: 5
 
+  redis:
+    image: redis:7-alpine
+    container_name: garibou-redis
+    restart: unless-stopped
+    ports:
+      - "6379:6379"
+    volumes:
+      - redis_data:/data
+    networks:
+      - garibou-network
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
   kafka:
     image: confluentinc/cp-kafka:7.6.1
     container_name: garibou-kafka
@@ -107,11 +123,14 @@ services:
       CONFIG_SERVER_URL: http://config-server:6969
       SPRING_PROFILES_ACTIVE: local
       EUREKA_SERVER: http://service-registry:8761/eureka
+      REDIS_HOST: redis
     depends_on:
       config-server:
         condition: service_started
       service-registry:
         condition: service_started
+      redis:
+        condition: service_healthy
     ports:
       - "8888:8888"
     networks:
@@ -131,12 +150,18 @@ services:
       POSTGRES_DB: garibou_user
       POSTGRES_USER: ${POSTGRES_USER:-postgres}
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-postgres}
+      REDIS_HOST: redis
+      KAFKA_BOOTSTRAP_SERVERS: kafka:29092
     depends_on:
       config-server:
         condition: service_started
       service-registry:
         condition: service_started
       postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+      kafka:
         condition: service_healthy
     ports:
       - "8081:8081"
@@ -187,6 +212,7 @@ services:
       POSTGRES_USER: ${POSTGRES_USER:-postgres}
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-postgres}
       KAFKA_BOOTSTRAP_SERVERS: kafka:29092
+      REDIS_HOST: redis
     depends_on:
       config-server:
         condition: service_started
@@ -195,6 +221,8 @@ services:
       postgres:
         condition: service_healthy
       kafka:
+        condition: service_healthy
+      redis:
         condition: service_healthy
     ports:
       - "8083:8083"
@@ -212,12 +240,15 @@ services:
       SPRING_PROFILES_ACTIVE: local
       EUREKA_SERVER: http://service-registry:8761/eureka
       KAFKA_BOOTSTRAP_SERVERS: kafka:29092
+      REDIS_HOST: redis
     depends_on:
       config-server:
         condition: service_started
       service-registry:
         condition: service_started
       kafka:
+        condition: service_healthy
+      redis:
         condition: service_healthy
     ports:
       - "8084:8084"
@@ -234,12 +265,21 @@ services:
       CONFIG_SERVER_URL: http://config-server:6969
       SPRING_PROFILES_ACTIVE: local
       EUREKA_SERVER: http://service-registry:8761/eureka
+      POSTGRES_HOST: postgres
+      POSTGRES_DB: garibou_pricing
+      POSTGRES_USER: ${POSTGRES_USER:-postgres}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-postgres}
+      REDIS_HOST: redis
       KAFKA_BOOTSTRAP_SERVERS: kafka:29092
     depends_on:
       config-server:
         condition: service_started
       service-registry:
         condition: service_started
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
       kafka:
         condition: service_healthy
     ports:
@@ -258,11 +298,17 @@ services:
       SPRING_PROFILES_ACTIVE: local
       EUREKA_SERVER: http://service-registry:8761/eureka
       KAFKA_BOOTSTRAP_SERVERS: kafka:29092
+      POSTGRES_HOST: postgres
+      POSTGRES_DB: garibou_payment
+      POSTGRES_USER: ${POSTGRES_USER:-postgres}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-postgres}
     depends_on:
       config-server:
         condition: service_started
       service-registry:
         condition: service_started
+      postgres:
+        condition: service_healthy
       kafka:
         condition: service_healthy
     ports:
@@ -281,11 +327,17 @@ services:
       SPRING_PROFILES_ACTIVE: local
       EUREKA_SERVER: http://service-registry:8761/eureka
       KAFKA_BOOTSTRAP_SERVERS: kafka:29092
+      POSTGRES_HOST: postgres
+      POSTGRES_DB: garibou_notification
+      POSTGRES_USER: ${POSTGRES_USER:-postgres}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-postgres}
     depends_on:
       config-server:
         condition: service_started
       service-registry:
         condition: service_started
+      postgres:
+        condition: service_healthy
       kafka:
         condition: service_healthy
     ports:
@@ -303,11 +355,20 @@ services:
       CONFIG_SERVER_URL: http://config-server:6969
       SPRING_PROFILES_ACTIVE: local
       EUREKA_SERVER: http://service-registry:8761/eureka
+      KAFKA_BOOTSTRAP_SERVERS: kafka:29092
+      POSTGRES_HOST: postgres
+      POSTGRES_DB: garibou_rating
+      POSTGRES_USER: ${POSTGRES_USER:-postgres}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-postgres}
     depends_on:
       config-server:
         condition: service_started
       service-registry:
         condition: service_started
+      postgres:
+        condition: service_healthy
+      kafka:
+        condition: service_healthy
     ports:
       - "8088:8088"
     networks:
@@ -324,12 +385,15 @@ services:
       SPRING_PROFILES_ACTIVE: local
       EUREKA_SERVER: http://service-registry:8761/eureka
       KAFKA_BOOTSTRAP_SERVERS: kafka:29092
+      REDIS_HOST: redis
     depends_on:
       config-server:
         condition: service_started
       service-registry:
         condition: service_started
       kafka:
+        condition: service_healthy
+      redis:
         condition: service_healthy
     ports:
       - "8089:8089"
@@ -342,3 +406,4 @@ networks:
 
 volumes:
   postgres_data:
+  redis_data:

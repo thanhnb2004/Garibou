@@ -59,8 +59,10 @@ public class BookingEventProducer {
         send(TOPIC_BOOKING_ONGOING, bookingId.toString(), bookingId);
     }
 
-    public void publishCompleted(Long bookingId) {
-        send(TOPIC_BOOKING_COMPLETED, bookingId.toString(), bookingId);
+    public void publishCompleted(Booking booking) {
+        BookingCompletedEvent event = new BookingCompletedEvent(
+                booking.getId(), booking.getUserId(), booking.getDriverId(), booking.getFare());
+        send(TOPIC_BOOKING_COMPLETED, booking.getId().toString(), event);
     }
 
     public void publishCancelled(Long bookingId, String reason) {

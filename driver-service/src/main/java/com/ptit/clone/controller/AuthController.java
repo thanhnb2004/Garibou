@@ -5,6 +5,8 @@ import com.ptit.clone.dto.DriverResponse;
 import com.ptit.clone.dto.LoginRequest;
 import com.ptit.clone.dto.RegisterRequest;
 import com.ptit.clone.service.DriverService;
+import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpServletResponse;
 import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -31,8 +33,18 @@ public class AuthController {
     }
 
     @PostMapping("/login")
-    public ResponseEntity<ApiResponse<DriverResponse>> login(@Valid @RequestBody LoginRequest request) {
-        DriverResponse driver = driverService.login(request);
+    public ResponseEntity<ApiResponse<DriverResponse>> login(@Valid @RequestBody LoginRequest request,
+                                                             HttpServletRequest httpRequest,
+                                                             HttpServletResponse httpResponse) {
+        DriverResponse driver = driverService.login(request, httpRequest, httpResponse);
         return ResponseEntity.ok(ApiResponse.ok("Login successful", driver));
+    }
+
+    @PostMapping("/logout")
+    public ResponseEntity<ApiResponse<Void>> logout(HttpServletRequest httpRequest) {
+        if (httpRequest.getSession(false) != null) {
+            httpRequest.getSession().invalidate();
+        }
+        return ResponseEntity.ok(ApiResponse.ok("Logged out", null));
     }
 }

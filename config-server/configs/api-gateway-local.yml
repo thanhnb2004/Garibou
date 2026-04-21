@@ -42,22 +42,6 @@ spring:
               uri: lb://booking-service
               predicates:
                 - Path=/api/bookings/**
-            - id: pricing-service
-              uri: lb://pricing-service
-              predicates:
-                - Path=/api/pricing/**
-            - id: payment-service
-              uri: lb://payment-service
-              predicates:
-                - Path=/api/wallet/**
-            - id: notification-service
-              uri: lb://notification-service
-              predicates:
-                - Path=/api/notifications/**
-            - id: rating-service
-              uri: lb://rating-service
-              predicates:
-                - Path=/api/ratings/**
             - id: tracking-service
               uri: lb://tracking-service
               predicates:

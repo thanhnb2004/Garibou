@@ -1,0 +1,267 @@
+{
+  "info": {
+    "name": "Garibou Basic Booking Flow",
+    "description": "Basic ride flow via api-gateway :8888. Run sequentially from 01 -> 10.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "_postman_id": "garibou-basic-booking-0001"
+  },
+  "variable": [
+    { "key": "base_url", "value": "http://localhost:8888" },
+    { "key": "user_session", "value": "" },
+    { "key": "driver_session", "value": "" },
+    { "key": "user_id", "value": "" },
+    { "key": "driver_id", "value": "" },
+    { "key": "booking_id", "value": "" }
+  ],
+  "item": [
+    {
+      "name": "01 Register User (alice)",
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "url": {
+          "raw": "{{base_url}}/api/auth/users/register",
+          "host": ["{{base_url}}"],
+          "path": ["api", "auth", "users", "register"]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"username\": \"alice\",\n  \"password\": \"password123\",\n  \"email\": \"alice@garibou.io\",\n  \"fullName\": \"Alice Rider\",\n  \"role\": \"RIDER\"\n}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "const json = pm.response.json();",
+              "if (json && json.data && json.data.id) {",
+              "  pm.collectionVariables.set('user_id', json.data.id);",
+              "}"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "02 Login User (alice)",
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "url": {
+          "raw": "{{base_url}}/api/auth/users/login",
+          "host": ["{{base_url}}"],
+          "path": ["api", "auth", "users", "login"]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"username\": \"alice\",\n  \"password\": \"password123\"\n}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "const setCookie = pm.response.headers.get('Set-Cookie');",
+              "if (setCookie) {",
+              "  const m = setCookie.match(/SESSION=([^;]+)/);",
+              "  if (m) pm.collectionVariables.set('user_session', m[1]);",
+              "}",
+              "const json = pm.response.json();",
+              "if (json && json.data && json.data.id) {",
+              "  pm.collectionVariables.set('user_id', json.data.id);",
+              "}"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "03 Register Driver (bob)",
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "url": {
+          "raw": "{{base_url}}/api/auth/drivers/register",
+          "host": ["{{base_url}}"],
+          "path": ["api", "auth", "drivers", "register"]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"username\": \"bob\",\n  \"password\": \"password123\",\n  \"email\": \"bob@garibou.io\",\n  \"fullName\": \"Bob Driver\",\n  \"phoneNumber\": \"0912345678\",\n  \"licenseNumber\": \"HN-00-112233\",\n  \"vehicleType\": \"MOTORBIKE\"\n}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "const json = pm.response.json();",
+              "if (json && json.data && json.data.id) {",
+              "  pm.collectionVariables.set('driver_id', json.data.id);",
+              "}"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "04 Login Driver (bob)",
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "url": {
+          "raw": "{{base_url}}/api/auth/drivers/login",
+          "host": ["{{base_url}}"],
+          "path": ["api", "auth", "drivers", "login"]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"username\": \"bob\",\n  \"password\": \"password123\"\n}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "const setCookie = pm.response.headers.get('Set-Cookie');",
+              "if (setCookie) {",
+              "  const m = setCookie.match(/SESSION=([^;]+)/);",
+              "  if (m) pm.collectionVariables.set('driver_session', m[1]);",
+              "}",
+              "const json = pm.response.json();",
+              "if (json && json.data && json.data.id) {",
+              "  pm.collectionVariables.set('driver_id', json.data.id);",
+              "}"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "05 Driver Go Online",
+      "request": {
+        "method": "PATCH",
+        "header": [
+          { "key": "Content-Type", "value": "application/json" },
+          { "key": "Cookie", "value": "SESSION={{driver_session}}" }
+        ],
+        "url": {
+          "raw": "{{base_url}}/api/drivers/me/status",
+          "host": ["{{base_url}}"],
+          "path": ["api", "drivers", "me", "status"]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"online\": true,\n  \"lat\": 21.0285,\n  \"lng\": 105.8542\n}"
+        }
+      }
+    },
+    {
+      "name": "06 Driver Update Location",
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Content-Type", "value": "application/json" },
+          { "key": "Cookie", "value": "SESSION={{driver_session}}" }
+        ],
+        "url": {
+          "raw": "{{base_url}}/api/drivers/me/location",
+          "host": ["{{base_url}}"],
+          "path": ["api", "drivers", "me", "location"]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"lat\": 21.0288,\n  \"lng\": 105.8545\n}"
+        }
+      }
+    },
+    {
+      "name": "07 Create Booking",
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Content-Type", "value": "application/json" },
+          { "key": "Cookie", "value": "SESSION={{user_session}}" }
+        ],
+        "url": {
+          "raw": "{{base_url}}/api/bookings",
+          "host": ["{{base_url}}"],
+          "path": ["api", "bookings"]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"userId\": {{user_id}},\n  \"pickupLat\": 21.0285,\n  \"pickupLng\": 105.8542,\n  \"pickupAddress\": \"Hoan Kiem Lake, Hanoi\",\n  \"dropoffLat\": 21.0500,\n  \"dropoffLng\": 105.8700,\n  \"dropoffAddress\": \"Long Bien Bridge, Hanoi\"\n}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "const json = pm.response.json();",
+              "if (json && json.data && json.data.id) {",
+              "  pm.collectionVariables.set('booking_id', json.data.id);",
+              "}"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "08 Driver Arrived",
+      "request": {
+        "method": "PATCH",
+        "header": [{ "key": "Cookie", "value": "SESSION={{driver_session}}" }],
+        "url": {
+          "raw": "{{base_url}}/api/bookings/{{booking_id}}/driver-arrived",
+          "host": ["{{base_url}}"],
+          "path": ["api", "bookings", "{{booking_id}}", "driver-arrived"]
+        }
+      }
+    },
+    {
+      "name": "09 Passenger Pickup",
+      "request": {
+        "method": "PATCH",
+        "header": [{ "key": "Cookie", "value": "SESSION={{driver_session}}" }],
+        "url": {
+          "raw": "{{base_url}}/api/bookings/{{booking_id}}/pickup",
+          "host": ["{{base_url}}"],
+          "path": ["api", "bookings", "{{booking_id}}", "pickup"]
+        }
+      }
+    },
+    {
+      "name": "10 Start Trip",
+      "request": {
+        "method": "PATCH",
+        "header": [{ "key": "Cookie", "value": "SESSION={{driver_session}}" }],
+        "url": {
+          "raw": "{{base_url}}/api/bookings/{{booking_id}}/start",
+          "host": ["{{base_url}}"],
+          "path": ["api", "bookings", "{{booking_id}}", "start"]
+        }
+      }
+    },
+    {
+      "name": "11 Complete Trip",
+      "request": {
+        "method": "PATCH",
+        "header": [{ "key": "Cookie", "value": "SESSION={{driver_session}}" }],
+        "url": {
+          "raw": "{{base_url}}/api/bookings/{{booking_id}}/complete",
+          "host": ["{{base_url}}"],
+          "path": ["api", "bookings", "{{booking_id}}", "complete"]
+        }
+      }
+    }
+  ]
+}

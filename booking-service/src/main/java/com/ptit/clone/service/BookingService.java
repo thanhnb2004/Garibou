@@ -28,18 +28,15 @@ public class BookingService {
     private final BookingStatusHistoryRepository historyRepository;
     private final BookingStateMachine fsm;
     private final BookingEventProducer producer;
-    private final SagaOrchestrationService sagaService;
 
     public BookingService(BookingRepository bookingRepository,
                           BookingStatusHistoryRepository historyRepository,
                           BookingStateMachine fsm,
-                          BookingEventProducer producer,
-                          SagaOrchestrationService sagaService) {
+                          BookingEventProducer producer) {
         this.bookingRepository = bookingRepository;
         this.historyRepository = historyRepository;
         this.fsm = fsm;
         this.producer = producer;
-        this.sagaService = sagaService;
     }
 
     // ── Create ──────────────────────────────────────────────────────────────
@@ -84,10 +81,7 @@ public class BookingService {
 
     @Transactional
     public BookingResponse completeTrip(Long bookingId) {
-        BookingResponse response = applyEvent(bookingId, BookingEvent.TRIP_COMPLETED, null);
-        // Trigger Saga after COMPLETED
-        sagaService.startSaga(bookingId);
-        return response;
+        return applyEvent(bookingId, BookingEvent.TRIP_COMPLETED, null);
     }
 
     @Transactional
@@ -101,7 +95,6 @@ public class BookingService {
         bookingRepository.save(booking);
 
         saveHistory(bookingId, prev, next, BookingEvent.CANCEL, reason);
-        producer.publishCancelled(bookingId, reason);
 
         log.info("Booking [{}] cancelled: {}", bookingId, reason);
         return BookingResponse.from(booking);
@@ -164,20 +157,14 @@ public class BookingService {
         booking.setStatus(next);
         bookingRepository.save(booking);
         saveHistory(bookingId, prev, next, event, note);
-        publishEvent(booking, next);
+        publishEvent();
 
         log.info("Booking [{}] transitioned [{}] → [{}] via [{}]", bookingId, prev, next, event);
         return BookingResponse.from(booking);
     }
 
-    private void publishEvent(Booking booking, BookingState newState) {
-        switch (newState) {
-            case DRIVER_ARRIVED -> producer.publishDriverArrived(booking.getId());
-            case PICKUP         -> producer.publishPickup(booking.getId());
-            case ONGOING        -> producer.publishOngoing(booking.getId());
-            case COMPLETED      -> producer.publishCompleted(booking);
-            default -> { /* no-op */ }
-        }
+    private void publishEvent() {
+        // No downstream consumers currently require intermediate lifecycle events.
     }
 
     private Booking loadBooking(Long bookingId) {

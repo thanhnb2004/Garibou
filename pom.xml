@@ -20,10 +20,6 @@
         <module>driver-service</module>
         <module>booking-service</module>
         <module>matching-service</module>
-        <module>pricing-service</module>
-        <module>payment-service</module>
-        <module>notification-service</module>
-        <module>rating-service</module>
         <module>user-service</module>
         <module>tracking-service</module>
         <module>service-registry</module>

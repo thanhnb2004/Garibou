@@ -1,14 +1,12 @@
 {
   "info": {
-    "name": "Garibou Basic Booking Flow",
-    "description": "Basic ride flow via api-gateway :8888. Run sequentially from 01 -> 10.",
+    "name": "Garibou Updated Flow",
+    "description": "Updated collection for current gateway/backend contracts. Run 01 -> 13 in order.",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
-    "_postman_id": "garibou-basic-booking-0001"
+    "_postman_id": "garibou-updated-flow-0002"
   },
   "variable": [
     { "key": "base_url", "value": "http://localhost:8888" },
-    { "key": "user_session", "value": "" },
-    { "key": "driver_session", "value": "" },
     { "key": "user_id", "value": "" },
     { "key": "driver_id", "value": "" },
     { "key": "booking_id", "value": "" }
@@ -19,14 +17,10 @@
       "request": {
         "method": "POST",
         "header": [{ "key": "Content-Type", "value": "application/json" }],
-        "url": {
-          "raw": "{{base_url}}/api/auth/users/register",
-          "host": ["{{base_url}}"],
-          "path": ["api", "auth", "users", "register"]
-        },
+        "url": { "raw": "{{base_url}}/api/auth/users/register" },
         "body": {
           "mode": "raw",
-          "raw": "{\n  \"username\": \"alice\",\n  \"password\": \"password123\",\n  \"email\": \"alice@garibou.io\",\n  \"fullName\": \"Alice Rider\",\n  \"role\": \"RIDER\"\n}"
+          "raw": "{\n  \"username\": \"alice\",\n  \"password\": \"password123\",\n  \"email\": \"alice@garibou.io\",\n  \"fullName\": \"Nguyen Van A\",\n  \"role\": \"RIDER\"\n}"
         }
       },
       "event": [
@@ -36,9 +30,7 @@
             "type": "text/javascript",
             "exec": [
               "const json = pm.response.json();",
-              "if (json && json.data && json.data.id) {",
-              "  pm.collectionVariables.set('user_id', json.data.id);",
-              "}"
+              "if (json?.data?.id) pm.collectionVariables.set('user_id', json.data.id);"
             ]
           }
         }
@@ -49,15 +41,8 @@
       "request": {
         "method": "POST",
         "header": [{ "key": "Content-Type", "value": "application/json" }],
-        "url": {
-          "raw": "{{base_url}}/api/auth/users/login",
-          "host": ["{{base_url}}"],
-          "path": ["api", "auth", "users", "login"]
-        },
-        "body": {
-          "mode": "raw",
-          "raw": "{\n  \"username\": \"alice\",\n  \"password\": \"password123\"\n}"
-        }
+        "url": { "raw": "{{base_url}}/api/auth/users/login" },
+        "body": { "mode": "raw", "raw": "{\n  \"username\": \"alice\",\n  \"password\": \"password123\"\n}" }
       },
       "event": [
         {
@@ -65,15 +50,8 @@
           "script": {
             "type": "text/javascript",
             "exec": [
-              "const setCookie = pm.response.headers.get('Set-Cookie');",
-              "if (setCookie) {",
-              "  const m = setCookie.match(/SESSION=([^;]+)/);",
-              "  if (m) pm.collectionVariables.set('user_session', m[1]);",
-              "}",
               "const json = pm.response.json();",
-              "if (json && json.data && json.data.id) {",
-              "  pm.collectionVariables.set('user_id', json.data.id);",
-              "}"
+              "if (json?.data?.id) pm.collectionVariables.set('user_id', json.data.id);"
             ]
           }
         }
@@ -84,14 +62,10 @@
       "request": {
         "method": "POST",
         "header": [{ "key": "Content-Type", "value": "application/json" }],
-        "url": {
-          "raw": "{{base_url}}/api/auth/drivers/register",
-          "host": ["{{base_url}}"],
-          "path": ["api", "auth", "drivers", "register"]
-        },
+        "url": { "raw": "{{base_url}}/api/auth/drivers/register" },
         "body": {
           "mode": "raw",
-          "raw": "{\n  \"username\": \"bob\",\n  \"password\": \"password123\",\n  \"email\": \"bob@garibou.io\",\n  \"fullName\": \"Bob Driver\",\n  \"phoneNumber\": \"0912345678\",\n  \"licenseNumber\": \"HN-00-112233\",\n  \"vehicleType\": \"MOTORBIKE\"\n}"
+          "raw": "{\n  \"username\": \"bob\",\n  \"password\": \"password123\",\n  \"email\": \"bob@garibou.io\",\n  \"fullName\": \"Tai Xe B\",\n  \"phoneNumber\": \"0123456789\",\n  \"licenseNumber\": \"29A-123.45\",\n  \"vehicleType\": \"MOTORBIKE\"\n}"
         }
       },
       "event": [
@@ -101,9 +75,7 @@
             "type": "text/javascript",
             "exec": [
               "const json = pm.response.json();",
-              "if (json && json.data && json.data.id) {",
-              "  pm.collectionVariables.set('driver_id', json.data.id);",
-              "}"
+              "if (json?.data?.id) pm.collectionVariables.set('driver_id', json.data.id);"
             ]
           }
         }
@@ -114,15 +86,8 @@
       "request": {
         "method": "POST",
         "header": [{ "key": "Content-Type", "value": "application/json" }],
-        "url": {
-          "raw": "{{base_url}}/api/auth/drivers/login",
-          "host": ["{{base_url}}"],
-          "path": ["api", "auth", "drivers", "login"]
-        },
-        "body": {
-          "mode": "raw",
-          "raw": "{\n  \"username\": \"bob\",\n  \"password\": \"password123\"\n}"
-        }
+        "url": { "raw": "{{base_url}}/api/auth/drivers/login" },
+        "body": { "mode": "raw", "raw": "{\n  \"username\": \"bob\",\n  \"password\": \"password123\"\n}" }
       },
       "event": [
         {
@@ -130,37 +95,23 @@
           "script": {
             "type": "text/javascript",
             "exec": [
-              "const setCookie = pm.response.headers.get('Set-Cookie');",
-              "if (setCookie) {",
-              "  const m = setCookie.match(/SESSION=([^;]+)/);",
-              "  if (m) pm.collectionVariables.set('driver_session', m[1]);",
-              "}",
               "const json = pm.response.json();",
-              "if (json && json.data && json.data.id) {",
-              "  pm.collectionVariables.set('driver_id', json.data.id);",
-              "}"
+              "if (json?.data?.id) pm.collectionVariables.set('driver_id', json.data.id);"
             ]
           }
         }
       ]
     },
     {
-      "name": "05 Driver Go Online",
+      "name": "05 Driver Online",
       "request": {
         "method": "PATCH",
         "header": [
           { "key": "Content-Type", "value": "application/json" },
-          { "key": "Cookie", "value": "SESSION={{driver_session}}" }
+          { "key": "X-User-Id", "value": "{{driver_id}}" }
         ],
-        "url": {
-          "raw": "{{base_url}}/api/drivers/me/status",
-          "host": ["{{base_url}}"],
-          "path": ["api", "drivers", "me", "status"]
-        },
-        "body": {
-          "mode": "raw",
-          "raw": "{\n  \"online\": true,\n  \"lat\": 21.0285,\n  \"lng\": 105.8542\n}"
-        }
+        "url": { "raw": "{{base_url}}/api/drivers/me/status" },
+        "body": { "mode": "raw", "raw": "{\n  \"online\": true,\n  \"lat\": 21.0285,\n  \"lng\": 105.8542\n}" }
       }
     },
     {
@@ -169,17 +120,10 @@
         "method": "POST",
         "header": [
           { "key": "Content-Type", "value": "application/json" },
-          { "key": "Cookie", "value": "SESSION={{driver_session}}" }
+          { "key": "X-User-Id", "value": "{{driver_id}}" }
         ],
-        "url": {
-          "raw": "{{base_url}}/api/drivers/me/location",
-          "host": ["{{base_url}}"],
-          "path": ["api", "drivers", "me", "location"]
-        },
-        "body": {
-          "mode": "raw",
-          "raw": "{\n  \"lat\": 21.0288,\n  \"lng\": 105.8545\n}"
-        }
+        "url": { "raw": "{{base_url}}/api/drivers/me/location" },
+        "body": { "mode": "raw", "raw": "{\n  \"lat\": 21.0288,\n  \"lng\": 105.8545\n}" }
       }
     },
     {
@@ -188,13 +132,9 @@
         "method": "POST",
         "header": [
           { "key": "Content-Type", "value": "application/json" },
-          { "key": "Cookie", "value": "SESSION={{user_session}}" }
+          { "key": "X-User-Id", "value": "{{user_id}}" }
         ],
-        "url": {
-          "raw": "{{base_url}}/api/bookings",
-          "host": ["{{base_url}}"],
-          "path": ["api", "bookings"]
-        },
+        "url": { "raw": "{{base_url}}/api/bookings" },
         "body": {
           "mode": "raw",
           "raw": "{\n  \"userId\": {{user_id}},\n  \"pickupLat\": 21.0285,\n  \"pickupLng\": 105.8542,\n  \"pickupAddress\": \"Hoan Kiem Lake, Hanoi\",\n  \"dropoffLat\": 21.0500,\n  \"dropoffLng\": 105.8700,\n  \"dropoffAddress\": \"Long Bien Bridge, Hanoi\"\n}"
@@ -207,60 +147,76 @@
             "type": "text/javascript",
             "exec": [
               "const json = pm.response.json();",
-              "if (json && json.data && json.data.id) {",
-              "  pm.collectionVariables.set('booking_id', json.data.id);",
-              "}"
+              "if (json?.data?.id) pm.collectionVariables.set('booking_id', json.data.id);"
             ]
           }
         }
       ]
     },
     {
-      "name": "08 Driver Arrived",
+      "name": "08 Driver Accept Booking (Bridge)",
       "request": {
-        "method": "PATCH",
-        "header": [{ "key": "Cookie", "value": "SESSION={{driver_session}}" }],
-        "url": {
-          "raw": "{{base_url}}/api/bookings/{{booking_id}}/driver-arrived",
-          "host": ["{{base_url}}"],
-          "path": ["api", "bookings", "{{booking_id}}", "driver-arrived"]
+        "method": "POST",
+        "header": [
+          { "key": "Content-Type", "value": "application/json" },
+          { "key": "X-User-Id", "value": "{{driver_id}}" }
+        ],
+        "url": { "raw": "{{base_url}}/api/drivers/me/responses" },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"bookingId\": {{booking_id}},\n  \"driverId\": {{driver_id}},\n  \"status\": \"ACCEPTED\"\n}"
         }
       }
     },
     {
-      "name": "09 Passenger Pickup",
+      "name": "09 Get Booking Status",
       "request": {
-        "method": "PATCH",
-        "header": [{ "key": "Cookie", "value": "SESSION={{driver_session}}" }],
-        "url": {
-          "raw": "{{base_url}}/api/bookings/{{booking_id}}/pickup",
-          "host": ["{{base_url}}"],
-          "path": ["api", "bookings", "{{booking_id}}", "pickup"]
-        }
+        "method": "GET",
+        "url": { "raw": "{{base_url}}/api/bookings/{{booking_id}}" }
       }
     },
     {
-      "name": "10 Start Trip",
+      "name": "10 Driver Arrived",
       "request": {
         "method": "PATCH",
-        "header": [{ "key": "Cookie", "value": "SESSION={{driver_session}}" }],
-        "url": {
-          "raw": "{{base_url}}/api/bookings/{{booking_id}}/start",
-          "host": ["{{base_url}}"],
-          "path": ["api", "bookings", "{{booking_id}}", "start"]
-        }
+        "header": [
+          { "key": "X-User-Id", "value": "{{driver_id}}" },
+          { "key": "X-User-Role", "value": "DRIVER" }
+        ],
+        "url": { "raw": "{{base_url}}/api/bookings/{{booking_id}}/driver-arrived" }
       }
     },
     {
-      "name": "11 Complete Trip",
+      "name": "11 Passenger Pickup",
       "request": {
         "method": "PATCH",
-        "header": [{ "key": "Cookie", "value": "SESSION={{driver_session}}" }],
-        "url": {
-          "raw": "{{base_url}}/api/bookings/{{booking_id}}/complete",
-          "host": ["{{base_url}}"],
-          "path": ["api", "bookings", "{{booking_id}}", "complete"]
-        }
+        "header": [
+          { "key": "X-User-Id", "value": "{{driver_id}}" },
+          { "key": "X-User-Role", "value": "DRIVER" }
+        ],
+        "url": { "raw": "{{base_url}}/api/bookings/{{booking_id}}/pickup" }
+      }
+    },
+    {
+      "name": "12 Start Trip",
+      "request": {
+        "method": "PATCH",
+        "header": [
+          { "key": "X-User-Id", "value": "{{driver_id}}" },
+          { "key": "X-User-Role", "value": "DRIVER" }
+        ],
+        "url": { "raw": "{{base_url}}/api/bookings/{{booking_id}}/start" }
+      }
+    },
+    {
+      "name": "13 Complete Trip",
+      "request": {
+        "method": "PATCH",
+        "header": [
+          { "key": "X-User-Id", "value": "{{driver_id}}" },
+          { "key": "X-User-Role", "value": "DRIVER" }
+        ],
+        "url": { "raw": "{{base_url}}/api/bookings/{{booking_id}}/complete" }
       }
     }
   ]

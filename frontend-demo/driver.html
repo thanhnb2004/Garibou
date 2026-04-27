@@ -1,0 +1,247 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Driver App</title>
+  <style>
+    body {
+      margin: 0;
+      font-family: "Segoe UI", Arial, sans-serif;
+      background: linear-gradient(160deg, #fff7ed 0%, #fffbeb 100%);
+      color: #431407;
+    }
+    .page {
+      max-width: 900px;
+      margin: 24px auto;
+      padding: 0 16px 16px;
+    }
+    .card {
+      background: #fff;
+      border: 1px solid #fed7aa;
+      border-radius: 16px;
+      box-shadow: 0 10px 30px rgba(194, 65, 12, 0.08);
+      padding: 18px;
+      margin-bottom: 16px;
+    }
+    h1 { margin: 0 0 12px; color: #c2410c; }
+    h2 { margin: 0 0 12px; font-size: 18px; }
+    .tabs { display: flex; gap: 10px; margin-bottom: 12px; }
+    .tab-btn {
+      border: 1px solid #fdba74;
+      background: #ffedd5;
+      color: #9a3412;
+      padding: 8px 12px;
+      border-radius: 10px;
+      cursor: pointer;
+      font-weight: 600;
+    }
+    .tab-btn.active {
+      background: #ea580c;
+      color: #fff;
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+    input {
+      width: 100%;
+      box-sizing: border-box;
+      border: 1px solid #fdba74;
+      border-radius: 10px;
+      padding: 10px;
+      font-size: 14px;
+      background: #fff;
+    }
+    button.primary {
+      margin-top: 12px;
+      margin-right: 8px;
+      border: none;
+      background: #ea580c;
+      color: #fff;
+      padding: 10px 14px;
+      border-radius: 10px;
+      cursor: pointer;
+      font-weight: 700;
+    }
+    .muted { color: #9a3412; font-size: 13px; margin-top: 6px; }
+    pre {
+      margin: 0;
+      background: #0f172a;
+      color: #e2e8f0;
+      border-radius: 12px;
+      padding: 12px;
+      min-height: 170px;
+      overflow: auto;
+      font-size: 12px;
+      line-height: 1.45;
+    }
+    .hidden { display: none; }
+  </style>
+</head>
+<body>
+<div class="page">
+  <h1>Driver - Tai Xe</h1>
+
+  <div class="card">
+    <h2>Xac thuc tai khoan</h2>
+    <div class="tabs">
+      <button id="tabRegister" class="tab-btn active">Dang Ky</button>
+      <button id="tabLogin" class="tab-btn">Dang Nhap</button>
+    </div>
+
+    <div id="registerForm">
+      <div class="grid">
+        <input id="regUsername" placeholder="Username" />
+        <input id="regPassword" type="password" placeholder="Password" />
+        <input id="regFullName" placeholder="Full name" value="Nguyen Van A" />
+        <input id="regPhone" placeholder="Phone" value="0123456789" />
+      </div>
+      <button id="btnRegister" class="primary">Dang Ky</button>
+    </div>
+
+    <div id="loginForm" class="hidden">
+      <div class="grid">
+        <input id="loginUsername" placeholder="Username" />
+        <input id="loginPassword" type="password" placeholder="Password" />
+      </div>
+      <button id="btnLogin" class="primary">Dang Nhap</button>
+    </div>
+
+    <div class="muted" id="authInfo">Chua dang nhap.</div>
+  </div>
+
+  <div class="card">
+    <h2>Hanh dong tai xe</h2>
+    <div class="grid">
+      <input id="lat" type="number" step="any" value="21.0290" placeholder="GPS lat" />
+      <input id="lng" type="number" step="any" value="105.8520" placeholder="GPS lng" />
+      <input id="bookingId" type="number" step="1" placeholder="Booking ID can nhan" />
+      <input id="responseStatus" value="ACCEPTED" placeholder="Status ACCEPTED/REJECTED" />
+    </div>
+    <button id="btnOnline" class="primary">Online & Cap nhat GPS</button>
+    <button id="btnAccept" class="primary">Nhan Chuyen Xe</button>
+  </div>
+
+  <div class="card">
+    <h2>UI Log</h2>
+    <pre id="ui-log"></pre>
+  </div>
+</div>
+
+<script src="./config.js"></script>
+<script>
+  let driverId = null;
+  const uiLog = document.getElementById("ui-log");
+  const authInfo = document.getElementById("authInfo");
+
+  function logUi(message, data = null) {
+    const line = "[" + new Date().toLocaleTimeString() + "] " + message;
+    const payload = data ? "\n" + JSON.stringify(data, null, 2) : "";
+    uiLog.textContent = line + payload + "\n\n" + uiLog.textContent;
+  }
+
+  function switchTab(tab) {
+    const isRegister = tab === "register";
+    document.getElementById("registerForm").classList.toggle("hidden", !isRegister);
+    document.getElementById("loginForm").classList.toggle("hidden", isRegister);
+    document.getElementById("tabRegister").classList.toggle("active", isRegister);
+    document.getElementById("tabLogin").classList.toggle("active", !isRegister);
+  }
+
+  document.getElementById("tabRegister").addEventListener("click", () => switchTab("register"));
+  document.getElementById("tabLogin").addEventListener("click", () => switchTab("login"));
+
+  document.getElementById("btnRegister").addEventListener("click", async () => {
+    const username = document.getElementById("regUsername").value.trim();
+    const password = document.getElementById("regPassword").value.trim();
+    const fullName = document.getElementById("regFullName").value.trim();
+    const phone = document.getElementById("regPhone").value.trim();
+    try {
+      const result = await apiFetch("POST", "/api/auth/drivers/register", {
+        username,
+        password,
+        fullName,
+        phone,
+        phoneNumber: phone,
+        licensePlate: "29A-123.45",
+        licenseNumber: "29A-123.45",
+        vehicleType: "BIKE",
+        email: username + "@demo.local"
+      });
+      logUi("Dang ky tai xe thanh cong", result);
+    } catch (error) {
+      logUi("Dang ky tai xe that bai: " + error.message);
+    }
+  });
+
+  document.getElementById("btnLogin").addEventListener("click", async () => {
+    const username = document.getElementById("loginUsername").value.trim();
+    const password = document.getElementById("loginPassword").value.trim();
+    try {
+      const result = await apiFetch("POST", "/api/auth/drivers/login", { username, password });
+      driverId = result && result.data ? result.data.id : null;
+      authInfo.textContent = driverId ? ("Da dang nhap. driverId = " + driverId) : "Dang nhap thanh cong.";
+      logUi("Dang nhap tai xe thanh cong", result);
+    } catch (error) {
+      logUi("Dang nhap tai xe that bai: " + error.message);
+    }
+  });
+
+  document.getElementById("btnOnline").addEventListener("click", async () => {
+    if (!driverId) {
+      logUi("Can dang nhap tai xe truoc.");
+      return;
+    }
+    const lat = Number(document.getElementById("lat").value);
+    const lng = Number(document.getElementById("lng").value);
+
+    try {
+      const statusResult = await apiFetch(
+        "PATCH",
+        "/api/drivers/me/status",
+        { online: true, lat, lng },
+        { "X-User-Id": String(driverId) }
+      );
+
+      const locationResult = await apiFetch(
+        "POST",
+        "/api/drivers/me/location",
+        { lat, lng },
+        { "X-User-Id": String(driverId) }
+      );
+      logUi("Cap nhat online + GPS thanh cong", { statusResult, locationResult });
+    } catch (error) {
+      logUi("Online/GPS that bai: " + error.message);
+    }
+  });
+
+  document.getElementById("btnAccept").addEventListener("click", async () => {
+    if (!driverId) {
+      logUi("Can dang nhap tai xe truoc.");
+      return;
+    }
+    const bookingId = Number(document.getElementById("bookingId").value);
+    const status = document.getElementById("responseStatus").value.trim().toUpperCase();
+
+    if (!bookingId) {
+      logUi("Booking ID khong hop le.");
+      return;
+    }
+
+    try {
+      const result = await apiFetch(
+        "POST",
+        "/api/drivers/me/responses",
+        { bookingId, driverId, status },
+        { "X-User-Id": String(driverId) }
+      );
+      logUi("Nhan chuyen thanh cong (da gui driver.response)", result);
+    } catch (error) {
+      logUi("Nhan chuyen that bai: " + error.message);
+    }
+  });
+</script>
+</body>
+</html>

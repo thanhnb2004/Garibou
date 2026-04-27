@@ -1,0 +1,176 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Monitor Dashboard</title>
+  <style>
+    body {
+      margin: 0;
+      font-family: "Segoe UI", Arial, sans-serif;
+      background: radial-gradient(circle at top, #0f172a 0%, #020617 65%);
+      color: #e2e8f0;
+    }
+    .page {
+      max-width: 1200px;
+      margin: 20px auto;
+      padding: 0 16px 16px;
+    }
+    .card {
+      background: rgba(15, 23, 42, 0.75);
+      border: 1px solid #1e293b;
+      border-radius: 14px;
+      padding: 14px;
+      margin-bottom: 14px;
+      backdrop-filter: blur(4px);
+    }
+    h1 { margin: 0 0 12px; color: #67e8f9; }
+    .controls {
+      display: grid;
+      grid-template-columns: 1fr 1fr auto;
+      gap: 10px;
+      align-items: end;
+    }
+    label {
+      display: block;
+      margin-bottom: 6px;
+      font-size: 13px;
+      color: #94a3b8;
+    }
+    input {
+      width: 100%;
+      box-sizing: border-box;
+      border: 1px solid #334155;
+      border-radius: 10px;
+      background: #0b1220;
+      color: #e2e8f0;
+      padding: 10px;
+    }
+    button {
+      border: none;
+      background: #06b6d4;
+      color: #062133;
+      font-weight: 700;
+      padding: 10px 14px;
+      border-radius: 10px;
+      cursor: pointer;
+    }
+    .status { color: #93c5fd; margin-top: 8px; font-size: 13px; }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 8px;
+    }
+    th, td {
+      border-bottom: 1px solid #223044;
+      padding: 8px;
+      font-size: 13px;
+      text-align: left;
+    }
+    th { color: #67e8f9; }
+    .pill {
+      display: inline-block;
+      padding: 4px 8px;
+      border-radius: 999px;
+      background: #1e293b;
+      color: #f8fafc;
+      font-size: 12px;
+      font-weight: 700;
+    }
+  </style>
+</head>
+<body>
+<div class="page">
+  <h1>Monitor - Booking Live Dashboard</h1>
+  <div class="card">
+    <div class="controls">
+      <div>
+        <label>User IDs (vd: 1,2,3)</label>
+        <input id="userIds" value="1,2,3" />
+      </div>
+      <div>
+        <label>Driver IDs (vd: 1,2,3)</label>
+        <input id="driverIds" value="1,2,3" />
+      </div>
+      <button id="btnRefresh">Refresh Ngay</button>
+    </div>
+    <div class="status" id="monitorStatus">Dang polling moi 2 giay...</div>
+  </div>
+
+  <div class="card">
+    <table>
+      <thead>
+      <tr>
+        <th>Booking ID</th>
+        <th>User</th>
+        <th>Driver</th>
+        <th>Trang Thai</th>
+      </tr>
+      </thead>
+      <tbody id="bookingRows"></tbody>
+    </table>
+  </div>
+</div>
+
+<script src="./config.js"></script>
+<script>
+  const monitorStatus = document.getElementById("monitorStatus");
+  const bookingRows = document.getElementById("bookingRows");
+
+  function parseIds(text) {
+    return text
+      .split(",")
+      .map(v => Number(v.trim()))
+      .filter(v => Number.isFinite(v) && v > 0);
+  }
+
+  function mergeById(items) {
+    const map = new Map();
+    for (const item of items) map.set(item.id, item);
+    return Array.from(map.values()).sort((a, b) => b.id - a.id);
+  }
+
+  function renderTable(list) {
+    if (!list.length) {
+      bookingRows.innerHTML = "<tr><td colspan='4'>Khong co booking.</td></tr>";
+      return;
+    }
+    bookingRows.innerHTML = list.map(item => (
+      "<tr>" +
+      "<td>" + (item.id ?? "") + "</td>" +
+      "<td>" + (item.userId ?? "") + "</td>" +
+      "<td>" + (item.driverId ?? "") + "</td>" +
+      "<td><span class='pill'>" + (item.status ?? "") + "</span></td>" +
+      "</tr>"
+    )).join("");
+  }
+
+  async function refreshMonitor() {
+    const userIds = parseIds(document.getElementById("userIds").value);
+    const driverIds = parseIds(document.getElementById("driverIds").value);
+    const all = [];
+
+    try {
+      for (const id of userIds) {
+        const res = await apiFetch("GET", "/api/bookings/user/" + id);
+        if (res && Array.isArray(res.data)) all.push(...res.data);
+      }
+      for (const id of driverIds) {
+        const res = await apiFetch("GET", "/api/bookings/driver/" + id);
+        if (res && Array.isArray(res.data)) all.push(...res.data);
+      }
+      const merged = mergeById(all);
+      renderTable(merged);
+      monitorStatus.textContent =
+        "Cap nhat luc " + new Date().toLocaleTimeString() + " | Tong booking: " + merged.length;
+    } catch (error) {
+      monitorStatus.textContent = "Loi monitor: " + error.message;
+    }
+  }
+
+  document.getElementById("btnRefresh").addEventListener("click", refreshMonitor);
+  refreshMonitor();
+  setInterval(refreshMonitor, 2000);
+</script>
+</body>
+</html>

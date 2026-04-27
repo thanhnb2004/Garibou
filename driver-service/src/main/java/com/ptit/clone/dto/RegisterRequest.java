@@ -1,9 +1,7 @@
 package com.ptit.clone.dto;
 
-import com.ptit.clone.entity.Driver;
 import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotBlank;
-import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Size;
 import lombok.Getter;
 import lombok.Setter;
@@ -28,9 +26,11 @@ public class RegisterRequest {
 
     private String phoneNumber;
 
-    @NotBlank(message = "License number is required")
     private String licenseNumber;
 
-    @NotNull(message = "Vehicle type is required")
-    private Driver.VehicleType vehicleType;
+    // FE demo co the gui licensePlate thay cho licenseNumber
+    private String licensePlate;
+
+    @NotBlank(message = "Vehicle type is required")
+    private String vehicleType;
 }

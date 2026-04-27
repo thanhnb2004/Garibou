@@ -23,6 +23,8 @@ import org.springframework.security.web.context.SecurityContextRepository;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.util.Locale;
+
 @Service
 public class DriverService {
 
@@ -44,13 +46,16 @@ public class DriverService {
 
     @Transactional
     public DriverResponse register(RegisterRequest request) {
+        String licenseNumber = resolveLicenseNumber(request);
+        Driver.VehicleType vehicleType = resolveVehicleType(request.getVehicleType());
+
         if (driverRepository.existsByUsername(request.getUsername())) {
             throw new AppException(HttpStatus.CONFLICT, "Username already taken");
         }
         if (driverRepository.existsByEmail(request.getEmail())) {
             throw new AppException(HttpStatus.CONFLICT, "Email already in use");
         }
-        if (driverRepository.existsByLicenseNumber(request.getLicenseNumber())) {
+        if (driverRepository.existsByLicenseNumber(licenseNumber)) {
             throw new AppException(HttpStatus.CONFLICT, "License number already registered");
         }
 
@@ -60,13 +65,36 @@ public class DriverService {
         driver.setEmail(request.getEmail());
         driver.setFullName(request.getFullName());
         driver.setPhoneNumber(request.getPhoneNumber());
-        driver.setLicenseNumber(request.getLicenseNumber());
-        driver.setVehicleType(request.getVehicleType());
+        driver.setLicenseNumber(licenseNumber);
+        driver.setVehicleType(vehicleType);
 
         Driver saved = driverRepository.save(driver);
         driverEventProducer.publishDriverRegistered(
                 new DriverRegisteredEvent(saved.getId(), saved.getUsername(), saved.getEmail()));
         return DriverResponse.from(saved);
+    }
+
+    private String resolveLicenseNumber(RegisterRequest request) {
+        String licenseNumber = request.getLicenseNumber();
+        if (licenseNumber == null || licenseNumber.isBlank()) {
+            licenseNumber = request.getLicensePlate();
+        }
+        if (licenseNumber == null || licenseNumber.isBlank()) {
+            throw new AppException(HttpStatus.BAD_REQUEST, "License number is required");
+        }
+        return licenseNumber.trim();
+    }
+
+    private Driver.VehicleType resolveVehicleType(String rawVehicleType) {
+        if (rawVehicleType == null || rawVehicleType.isBlank()) {
+            throw new AppException(HttpStatus.BAD_REQUEST, "Vehicle type is required");
+        }
+        String normalized = rawVehicleType.trim().toUpperCase(Locale.ROOT);
+        return switch (normalized) {
+            case "BIKE", "MOTORBIKE" -> Driver.VehicleType.MOTORBIKE;
+            case "CAR" -> Driver.VehicleType.CAR;
+            default -> throw new AppException(HttpStatus.BAD_REQUEST, "Vehicle type must be BIKE or CAR");
+        };
     }
 
     @Transactional(readOnly = true)

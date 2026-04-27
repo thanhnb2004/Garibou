@@ -1,0 +1,249 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Rider App</title>
+  <style>
+    body {
+      margin: 0;
+      font-family: "Segoe UI", Arial, sans-serif;
+      background: linear-gradient(160deg, #eff6ff 0%, #f8fafc 100%);
+      color: #0f172a;
+    }
+    .page {
+      max-width: 900px;
+      margin: 24px auto;
+      padding: 0 16px 16px;
+    }
+    .card {
+      background: #fff;
+      border: 1px solid #e2e8f0;
+      border-radius: 16px;
+      box-shadow: 0 10px 30px rgba(15, 23, 42, 0.08);
+      padding: 18px;
+      margin-bottom: 16px;
+    }
+    h1 { margin: 0 0 12px; color: #1d4ed8; }
+    h2 { margin: 0 0 12px; font-size: 18px; }
+    .tabs { display: flex; gap: 10px; margin-bottom: 12px; }
+    .tab-btn {
+      border: 1px solid #bfdbfe;
+      background: #dbeafe;
+      color: #1d4ed8;
+      padding: 8px 12px;
+      border-radius: 10px;
+      cursor: pointer;
+      font-weight: 600;
+    }
+    .tab-btn.active {
+      background: #1d4ed8;
+      color: #fff;
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+    input {
+      width: 100%;
+      box-sizing: border-box;
+      border: 1px solid #cbd5e1;
+      border-radius: 10px;
+      padding: 10px;
+      font-size: 14px;
+      background: #fff;
+    }
+    button.primary {
+      margin-top: 12px;
+      border: none;
+      background: #2563eb;
+      color: #fff;
+      padding: 10px 14px;
+      border-radius: 10px;
+      cursor: pointer;
+      font-weight: 700;
+    }
+    .muted { color: #64748b; font-size: 13px; margin-top: 6px; }
+    .matched {
+      border-color: #22c55e;
+      box-shadow: 0 10px 24px rgba(34, 197, 94, 0.25);
+      background: #f0fdf4;
+    }
+    pre {
+      margin: 0;
+      background: #0f172a;
+      color: #e2e8f0;
+      border-radius: 12px;
+      padding: 12px;
+      min-height: 170px;
+      overflow: auto;
+      font-size: 12px;
+      line-height: 1.45;
+    }
+    .hidden { display: none; }
+  </style>
+</head>
+<body>
+<div class="page">
+  <h1>Rider - Khach Hang</h1>
+
+  <div class="card">
+    <h2>Xac thuc tai khoan</h2>
+    <div class="tabs">
+      <button id="tabRegister" class="tab-btn active">Dang Ky</button>
+      <button id="tabLogin" class="tab-btn">Dang Nhap</button>
+    </div>
+
+    <div id="registerForm">
+      <div class="grid">
+        <input id="regUsername" placeholder="Username" />
+        <input id="regPassword" type="password" placeholder="Password" />
+        <input id="regFullName" placeholder="Full name" value="Nguyen Van A" />
+        <input id="regPhone" placeholder="Phone" value="0987654321" />
+      </div>
+      <button id="btnRegister" class="primary">Dang Ky</button>
+    </div>
+
+    <div id="loginForm" class="hidden">
+      <div class="grid">
+        <input id="loginUsername" placeholder="Username" />
+        <input id="loginPassword" type="password" placeholder="Password" />
+      </div>
+      <button id="btnLogin" class="primary">Dang Nhap</button>
+    </div>
+    <div class="muted" id="authInfo">Chua dang nhap.</div>
+  </div>
+
+  <div class="card" id="bookingCard">
+    <h2>Tao chuyen xe</h2>
+    <div class="grid">
+      <input id="pickupLat" type="number" step="any" value="21.0285" placeholder="Pickup lat" />
+      <input id="pickupLng" type="number" step="any" value="105.8542" placeholder="Pickup lng" />
+      <input id="pickupAddress" value="Ho Guom, Ha Noi" placeholder="Pickup address" />
+      <input id="dropoffAddress" value="My Dinh, Ha Noi" placeholder="Dropoff address" />
+      <input id="dropoffLat" type="number" step="any" value="21.0280" placeholder="Dropoff lat" />
+      <input id="dropoffLng" type="number" step="any" value="105.7800" placeholder="Dropoff lng" />
+    </div>
+    <button id="btnCreateBooking" class="primary">Tao Chuyen Xe</button>
+    <div class="muted">Sau khi tao thanh cong, he thong polling trang thai moi 2 giay.</div>
+  </div>
+
+  <div class="card">
+    <h2>UI Log</h2>
+    <pre id="ui-log"></pre>
+  </div>
+</div>
+
+<script src="./config.js"></script>
+<script>
+  let userId = null;
+  let bookingId = null;
+  let lastStatus = null;
+  let timer = null;
+
+  const uiLog = document.getElementById("ui-log");
+  const authInfo = document.getElementById("authInfo");
+  const bookingCard = document.getElementById("bookingCard");
+
+  function logUi(message, data = null) {
+    const line = "[" + new Date().toLocaleTimeString() + "] " + message;
+    const payload = data ? "\n" + JSON.stringify(data, null, 2) : "";
+    uiLog.textContent = line + payload + "\n\n" + uiLog.textContent;
+  }
+
+  function switchTab(tab) {
+    const isRegister = tab === "register";
+    document.getElementById("registerForm").classList.toggle("hidden", !isRegister);
+    document.getElementById("loginForm").classList.toggle("hidden", isRegister);
+    document.getElementById("tabRegister").classList.toggle("active", isRegister);
+    document.getElementById("tabLogin").classList.toggle("active", !isRegister);
+  }
+
+  document.getElementById("tabRegister").addEventListener("click", () => switchTab("register"));
+  document.getElementById("tabLogin").addEventListener("click", () => switchTab("login"));
+
+  document.getElementById("btnRegister").addEventListener("click", async () => {
+    const username = document.getElementById("regUsername").value.trim();
+    const password = document.getElementById("regPassword").value.trim();
+    const fullName = document.getElementById("regFullName").value.trim();
+    const phone = document.getElementById("regPhone").value.trim();
+
+    try {
+      const result = await apiFetch("POST", "/api/auth/users/register", {
+        username,
+        password,
+        fullName,
+        phone,
+        email: username + "@demo.local",
+        role: "RIDER"
+      });
+      logUi("Dang ky rider thanh cong", result);
+    } catch (error) {
+      logUi("Dang ky rider that bai: " + error.message);
+    }
+  });
+
+  document.getElementById("btnLogin").addEventListener("click", async () => {
+    const username = document.getElementById("loginUsername").value.trim();
+    const password = document.getElementById("loginPassword").value.trim();
+
+    try {
+      const result = await apiFetch("POST", "/api/auth/users/login", { username, password });
+      userId = result && result.data ? result.data.id : null;
+      authInfo.textContent = userId ? ("Da dang nhap. userId = " + userId) : "Dang nhap thanh cong.";
+      logUi("Dang nhap rider thanh cong", result);
+    } catch (error) {
+      logUi("Dang nhap rider that bai: " + error.message);
+    }
+  });
+
+  function startBookingPolling(id) {
+    if (timer) clearInterval(timer);
+    timer = setInterval(async () => {
+      try {
+        const result = await apiFetch("GET", "/api/bookings/" + id);
+        const status = result && result.data ? result.data.status : null;
+        logUi("Polling booking #" + id + " -> " + status, result);
+
+        if (lastStatus !== "MATCHED" && status === "MATCHED") {
+          bookingCard.classList.add("matched");
+          logUi("Da tim thay tai xe. Booking chuyen MATCHED.");
+        }
+        lastStatus = status;
+      } catch (error) {
+        logUi("Polling booking loi: " + error.message);
+      }
+    }, 2000);
+  }
+
+  document.getElementById("btnCreateBooking").addEventListener("click", async () => {
+    if (!userId) {
+      logUi("Can dang nhap rider truoc khi tao chuyen.");
+      return;
+    }
+    const payload = {
+      userId: userId,
+      pickupLat: Number(document.getElementById("pickupLat").value),
+      pickupLng: Number(document.getElementById("pickupLng").value),
+      pickupAddress: document.getElementById("pickupAddress").value.trim(),
+      dropoffLat: Number(document.getElementById("dropoffLat").value),
+      dropoffLng: Number(document.getElementById("dropoffLng").value),
+      dropoffAddress: document.getElementById("dropoffAddress").value.trim()
+    };
+
+    try {
+      const result = await apiFetch("POST", "/api/bookings", payload, {
+        "X-User-Id": String(userId)
+      });
+      bookingId = result && result.data ? result.data.id : null;
+      lastStatus = result && result.data ? result.data.status : null;
+      logUi("Tao booking thanh cong. bookingId = " + bookingId, result);
+      if (bookingId) startBookingPolling(bookingId);
+    } catch (error) {
+      logUi("Tao booking that bai: " + error.message);
+    }
+  });
+</script>
+</body>
+</html>

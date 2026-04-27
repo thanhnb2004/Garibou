@@ -2,6 +2,7 @@ package com.ptit.clone.kafka.producer;
 
 import com.ptit.clone.dto.kafka.DriverLocationEvent;
 import com.ptit.clone.dto.kafka.DriverRegisteredEvent;
+import com.ptit.clone.dto.kafka.DriverResponseEvent;
 import com.ptit.clone.dto.kafka.DriverStatusEvent;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -16,6 +17,7 @@ public class DriverEventProducer {
     public static final String TOPIC_DRIVER_REGISTERED = "driver.registered";
     public static final String TOPIC_DRIVER_LOCATION = "driver.location";
     public static final String TOPIC_DRIVER_STATUS = "driver.status";
+    public static final String TOPIC_DRIVER_RESPONSE = "driver.response";
 
     private final KafkaTemplate<String, Object> kafkaTemplate;
 
@@ -33,6 +35,10 @@ public class DriverEventProducer {
 
     public void publishDriverStatus(DriverStatusEvent event) {
         send(TOPIC_DRIVER_STATUS, event.getDriverId().toString(), event);
+    }
+
+    public void publishDriverResponse(DriverResponseEvent event) {
+        send(TOPIC_DRIVER_RESPONSE, event.getDriverId().toString(), event);
     }
 
     private void send(String topic, String key, Object payload) {
